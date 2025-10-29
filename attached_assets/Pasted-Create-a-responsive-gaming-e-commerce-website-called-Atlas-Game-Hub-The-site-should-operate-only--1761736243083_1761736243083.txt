@@ -1,0 +1,210 @@
+Create a responsive gaming e-commerce website called “Atlas Game Hub.”
+The site should operate only in Algeria (currency DZD) and use a template-first experience like Zack / ZTTBuilds, where customers begin with curated PC templates and can customize them in a compatibility-checked configurator.
+The shop must also sell individual PC parts.
+Payments: Cash on Delivery (COD) or In-store Pickup only (no online payments).
+Languages: Arabic + French.
+
+🗺️ Sitemap / Pages
+1️⃣ Home (/)
+
+Hero headline: “Build Your Dream Gaming Setup with Atlas Game Hub”
+Buttons: Start from a Template, Build from Scratch, Shop Parts
+
+Featured template grid:
+
+Esports 1080p (Good)
+
+Esports 1080p (Better)
+
+1440p Performance (Good)
+
+1440p Performance (Best)
+
+4K Ultra (Best)
+
+Creator Hybrid 1440p
+
+Section: Why Templates? — explains “Start faster, guaranteed compatibility.”
+
+“This Week in Stock” carousel for new GPUs/CPUs.
+
+Trust badges: COD, Warranty, Free Assembly, Nationwide Delivery.
+
+Blog teaser grid (3 articles).
+
+2️⃣ Templates (/templates)
+
+Filters: Target (Esports / AAA / Creator), Resolution (1080p / 1440p / 4K), Budget slider, In-stock toggle.
+
+Sort: Popular / Price / Newest.
+
+Template cards show: name, target FPS, price (DZD), ready-to-ship units, CTAs = Buy Now | Customize.
+
+Template detail page:
+
+List of key parts (CPU/GPU/Mobo/RAM/SSD/Case/Cooling)
+
+Locked vs Swappable tags
+
+Benchmarks & performance charts
+
+Buttons: Buy as is, Customize, Compare
+
+3️⃣ Configurator (/build)
+
+Modes:
+Easy Mode → budget + target resolution + games = auto build
+Advanced Mode → manual part picker
+
+If opened from a template: parts pre-filled; locked parts (grayed + 🔒); only show in-stock, compatible options.
+
+Real-time:
+
+Total price (DZD)
+
+Power draw + recommended PSU
+
+Compatibility warnings (e.g. socket mismatch, PSU too weak, GPU too long)
+
+Save / Share / Print PDF quote / Add to Cart.
+
+4️⃣ Prebuilts (/prebuilts)
+
+Showcase ready PCs (fixed templates built and assembled).
+
+Each card: specs, FPS, assembly included, Customize link.
+
+5️⃣ Parts Shop (/shop)
+
+Categories: CPU, GPU, Motherboard, RAM, SSD, PSU, Case, Cooling, Monitor, Peripherals.
+
+Filters: brand, socket, chipset, RAM gen, form factor, wattage, price, In-stock.
+
+Product page: spec sheet, stock by warehouse (Algiers / Oran), “Build around this part” → opens Configurator with part locked.
+
+6️⃣ Cart (/cart)
+
+Lists parts or builds; Assembly option; delivery note.
+
+Shows COD and delivery ETA by wilaya.
+
+7️⃣ Checkout (/checkout)
+
+Steps: Contact → Address (wilaya/city) → Delivery (Courier vs Pickup) → Review → Confirm.
+
+Payment: Cash on Delivery or In-Store Pickup only.
+
+Show delivery fee & ETA per wilaya; confirm via SMS/WhatsApp.
+
+8️⃣ Order Tracking (/orders/{id})
+
+Status timeline: New → Assembling → Ready → Shipped → Delivered → COD Settled.
+
+Tracking link + invoice and build sheet PDF downloads.
+
+9️⃣ Blog (/blog)
+
+Articles: “How to Choose Your GPU”, “Best 1080p Build in Algeria”, “Delivery to Constantine Explained”.
+
+Arabic + French content with SEO schema.
+
+🔟 Support (/support)
+
+Contact (WhatsApp, Phone, Email).
+
+Warranty / RMA form / FAQs.
+
+🔑 Admin (/admin)
+
+Sections:
+
+Overview: sales metrics, COD rate, delivery time chart.
+
+Products: CRUD parts & stock (import CSV, multi-warehouse).
+
+Templates: manage locked vs swappable parts, benchmarks, upsells.
+
+Rules: compatibility editor + PSU formula.
+
+Orders: status pipeline + PDF build sheet & invoice.
+
+Inventory: stock moves, reservations.
+
+Content: home banners, blog posts.
+
+Settings: languages AR/FR, wilayas, courier setup.
+
+⚙️ Core Features
+
+Template-First UX – “Buy or Customize” flow like Zack.
+
+Compatibility Engine (shared between shop & configurator).
+
+Single Stock System for shop + templates.
+
+COD / Pickup only; delivery rates by wilaya.
+
+Multilingual UI (Arabic/French), RTL support.
+
+PDF Exports (quote, invoice, build sheet).
+
+Responsive Design – gaming dark theme with neon blue or red accents.
+
+🧩 Component Blueprint
+
+TemplateCard, TemplateDetail
+
+ConfiguratorPanel, PartPicker, CompatibilityNotice
+
+StockBadge, BuildSummary
+
+CartItem, CheckoutSteps
+
+AdminTable (Products, Templates, Orders, Rules)
+
+PDFGenerator stubs
+
+LanguageSwitcher, WilayaSelector
+
+🗄️ Data Model
+Table	Purpose	Key Fields
+products	individual parts + metadata	id, type, brand, category, attributes (socket, chipset, wattage…), priceDZD, stock by warehouse
+templates	curated builds	id, title, target, resolution, baseParts{}, lockedParts[], priceDZD, readyQty
+rules	compatibility logic	id, type (pairwise/numeric), expression, message
+orders	sales records	id, items[], customer, delivery, status, tracking, cod
+reservations	hold stock for pending orders	sku, qty, expiresAt
+posts	blog entries	id, slug, lang, title, body
+🧠 Stack Suggestion
+
+Frontend: Next.js + Tailwind CSS
+Backend: Node (NestJS / Express) + PostgreSQL
+CMS: Strapi (for templates & blog)
+Search: Meilisearch (for parts filtering)
+Delivery: Yalidine API stub integration
+Hosting: Vercel / Railway
+
+🎨 Style Guide
+
+Dark mode default (black / dark gray background)
+
+Accent color: electric blue or red
+
+Rounded cards (2xl), soft shadows, animated hover states
+
+Gaming fonts like Orbitron / Rajdhani / Rubik
+
+Smooth Framer-Motion page transitions
+
+✅ Deliverables
+
+All pages and routes above
+
+Working template-aware configurator & shop
+
+Admin dashboard (MVP)
+
+COD / Pickup checkout
+
+Arabic & French UI
+
+Fully responsive design ready for deployment in Algeria
