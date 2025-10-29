@@ -2,38 +2,29 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Cpu, Zap } from "lucide-react";
+import type { Template } from "@shared/schema";
+import { useCart } from "@/contexts/CartContext";
 
-interface TemplateCardProps {
-  id: number;
-  title: string;
-  tier: "Good" | "Better" | "Best";
-  target: string;
-  resolution: string;
-  fps: string;
-  price: number;
-  readyUnits: number;
-  cpu: string;
-  gpu: string;
-  image: string;
-  onBuy?: (id: number) => void;
+type TemplateCardProps = Template & {
   onCustomize?: (id: number) => void;
-}
+};
 
-export default function TemplateCard({
-  id,
-  title,
-  tier,
-  target,
-  resolution,
-  fps,
-  price,
-  readyUnits,
-  cpu,
-  gpu,
-  image,
-  onBuy,
-  onCustomize,
-}: TemplateCardProps) {
+export default function TemplateCard(template: TemplateCardProps) {
+  const { addTemplate } = useCart();
+  const {
+    id,
+    title,
+    tier,
+    target,
+    resolution,
+    fps,
+    price,
+    readyUnits,
+    cpu,
+    gpu,
+    image,
+    onCustomize,
+  } = template;
   const tierColor = {
     Good: "bg-muted text-muted-foreground",
     Better: "bg-primary/20 text-primary border-primary/50",
@@ -107,7 +98,7 @@ export default function TemplateCard({
         <Button
           className="flex-1 font-heading"
           onClick={() => {
-            onBuy?.(id);
+            addTemplate(template);
             console.log(`Buy template ${id}`);
           }}
           data-testid={`button-buy-${id}`}

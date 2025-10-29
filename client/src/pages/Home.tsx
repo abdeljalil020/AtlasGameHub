@@ -10,7 +10,7 @@ export default function Home() {
       <div className="fixed right-4 top-20 z-40">
         <ThemeToggle />
       </div>
-      <Header cartItemCount={0} />
+      <Header />
       <Hero />
       <TemplatesShowcase />
       
