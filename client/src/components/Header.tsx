@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import CartSheet from "./CartSheet";
+import { useTranslation } from "react-i18next";
 
 interface HeaderProps {
   onLanguageChange?: (lang: string) => void;
@@ -16,10 +17,16 @@ interface HeaderProps {
 
 export default function Header({
   onLanguageChange,
-  currentLanguage = "FR",
+  currentLanguage,
 }: HeaderProps) {
+  const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+    onLanguageChange?.(lng);
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -41,8 +48,8 @@ export default function Header({
               <span className="font-display text-lg font-bold text-primary-foreground">A</span>
             </div>
             <div className="flex flex-col">
-              <span className="font-heading text-lg font-bold leading-none">Atlas Game Hub</span>
-              <span className="text-xs text-muted-foreground">Algeria</span>
+              <span className="font-heading text-lg font-bold leading-none">{t('header.brandName')}</span>
+              <span className="text-xs text-muted-foreground">{t('header.brandTagline')}</span>
             </div>
           </div>
 
@@ -52,28 +59,28 @@ export default function Header({
               data-testid="link-templates"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
             >
-              Templates
+              {t('header.templates')}
             </a>
             <a
               href="#configurator"
               data-testid="link-configurator"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
             >
-              Configurator
+              {t('header.configurator')}
             </a>
             <a
               href="#shop"
               data-testid="link-shop"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
             >
-              Shop
+              {t('header.shop')}
             </a>
             <a
               href="#prebuilts"
               data-testid="link-prebuilts"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
             >
-              Prebuilts
+              {t('header.prebuilts')}
             </a>
           </nav>
         </div>
@@ -84,7 +91,7 @@ export default function Header({
             <input
               type="search"
               data-testid="input-search"
-              placeholder="Search parts..."
+              placeholder={t('header.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -102,22 +109,22 @@ export default function Header({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
-                onClick={() => {
-                  onLanguageChange?.("FR");
-                  console.log("Language changed to French");
-                }}
+                onClick={() => changeLanguage("fr")}
                 data-testid="option-language-fr"
               >
-                Français (FR)
+                {t('header.languageFR')}
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => {
-                  onLanguageChange?.("AR");
-                  console.log("Language changed to Arabic");
-                }}
+                onClick={() => changeLanguage("ar")}
                 data-testid="option-language-ar"
               >
-                العربية (AR)
+                {t('header.languageAR')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => changeLanguage("en")}
+                data-testid="option-language-en"
+              >
+                {t('header.languageEN')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -134,28 +141,28 @@ export default function Header({
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
               data-testid="link-mobile-templates"
             >
-              Templates
+              {t('header.templates')}
             </a>
             <a
               href="#configurator"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
               data-testid="link-mobile-configurator"
             >
-              Configurator
+              {t('header.configurator')}
             </a>
             <a
               href="#shop"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
               data-testid="link-mobile-shop"
             >
-              Shop
+              {t('header.shop')}
             </a>
             <a
               href="#prebuilts"
               className="font-heading text-sm font-semibold transition-colors hover:text-primary"
               data-testid="link-mobile-prebuilts"
             >
-              Prebuilts
+              {t('header.prebuilts')}
             </a>
           </nav>
         </div>

@@ -8,6 +8,8 @@ import {
   insertOrderSchema,
   insertOrderItemSchema,
 } from "@shared/schema";
+import { checkCompatibility } from "./compatibility/checker";
+import type { PCBuild } from "./compatibility/types";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/products", async (req, res) => {
@@ -164,15 +166,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/admin/orders", async (req, res) => {
+    try {
+      const orders = await storage.getAllOrders();
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch orders" });
+    }
+  });
+
   app.patch("/api/orders/:id/status", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       const { status } = req.body;
-      
+
       if (!status) {
         return res.status(400).json({ error: "Status is required" });
       }
-      
+
       const order = await storage.updateOrderStatus(id, status);
       if (!order) {
         return res.status(404).json({ error: "Order not found" });
@@ -180,6 +191,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(order);
     } catch (error) {
       res.status(500).json({ error: "Failed to update order status" });
+    }
+  });
+
+  // Compatibility Engine Endpoints
+
+  app.post("/api/validate-build", async (req, res) => {
+    try {
+      const build: PCBuild = req.body;
+
+      if (!build || typeof build !== 'object') {
+        return res.status(400).json({ error: "Invalid build data" });
+      }
+
+      const result = checkCompatibility(build);
+      res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to validate build" });
+    }
+  });
+
+  app.post("/api/calculate-power", async (req, res) => {
+    try {
+      const build: PCBuild = req.body;
+
+      if (!build || typeof build !== 'object') {
+        return res.status(400).json({ error: "Invalid build data" });
+      }
+
+      const result = checkCompatibility(build);
+      res.json({
+        estimatedWattage: result.powerAnalysis.estimatedWattage,
+        recommendedPSU: result.powerAnalysis.recommendedPSU,
+        psuSufficient: result.powerAnalysis.psuSufficient,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to calculate power" });
+    }
+  });
+
+  app.get("/api/compatible-parts/:category", async (req, res) => {
+    try {
+      const { category } = req.params;
+      const currentBuild: PCBuild = req.query.build ? JSON.parse(req.query.build as string) : {};
+
+      // Get all products in the requested category
+      const allProducts = await storage.getProducts();
+      const categoryProducts = allProducts.filter(p => p.category.toLowerCase() === category.toLowerCase());
+
+      // Filter compatible products based on current build
+      const compatibleProducts = categoryProducts.filter(product => {
+        const testBuild = {
+          ...currentBuild,
+          [category.toLowerCase()]: {
+            id: product.id,
+            name: product.name,
+            category: product.category,
+            compatibilityData: product.compatibilityData as any,
+            price: product.price,
+          }
+        };
+
+        const result = checkCompatibility(testBuild);
+        return result.isCompatible || result.issues.every(issue => issue.severity === 'warning');
+      });
+
+      res.json(compatibleProducts);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message || "Failed to fetch compatible parts" });
     }
   });
 

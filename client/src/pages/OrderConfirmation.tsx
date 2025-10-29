@@ -119,7 +119,7 @@ export default function OrderConfirmation() {
         </div>
 
         <div className="flex gap-4">
-          <Button onClick={() => setLocation("/")} variant="outline" className="flex-1">
+          <Button onClick={() => setLocation("/")} variant="outline" className="flex-1" data-testid="button-home">
             Back to Home
           </Button>
           <Button onClick={() => setLocation(`/track/${order.orderId}`)} className="flex-1" data-testid="button-track-order">

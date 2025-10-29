@@ -33,6 +33,7 @@ export interface IStorage {
   createOrder(order: InsertOrder): Promise<Order>;
   getOrder(orderId: string): Promise<Order | undefined>;
   getOrderById(id: number): Promise<Order | undefined>;
+  getAllOrders(): Promise<Order[]>;
   updateOrderStatus(id: number, status: string): Promise<Order | undefined>;
   
   // Order Items
@@ -142,6 +143,12 @@ export class MemStorage implements IStorage {
 
   async getOrderById(id: number): Promise<Order | undefined> {
     return this.orders.get(id);
+  }
+
+  async getAllOrders(): Promise<Order[]> {
+    return Array.from(this.orders.values()).sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
   }
 
   async updateOrderStatus(id: number, status: string): Promise<Order | undefined> {
