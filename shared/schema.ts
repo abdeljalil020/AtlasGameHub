@@ -18,7 +18,7 @@ export const products = pgTable("products", {
 export const templates = pgTable("templates", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   title: text("title").notNull(),
-  tier: text("tier").notNull(),
+  tier: text("tier", { enum: ["Good", "Better", "Best"] }).notNull(),
   target: text("target").notNull(),
   resolution: text("resolution").notNull(),
   fps: text("fps").notNull(),

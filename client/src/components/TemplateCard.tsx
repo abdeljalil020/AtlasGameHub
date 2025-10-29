@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Cpu, Zap } from "lucide-react";
 
 interface TemplateCardProps {
-  id: string;
+  id: number;
   title: string;
   tier: "Good" | "Better" | "Best";
   target: string;
@@ -15,8 +15,8 @@ interface TemplateCardProps {
   cpu: string;
   gpu: string;
   image: string;
-  onBuy?: (id: string) => void;
-  onCustomize?: (id: string) => void;
+  onBuy?: (id: number) => void;
+  onCustomize?: (id: number) => void;
 }
 
 export default function TemplateCard({
