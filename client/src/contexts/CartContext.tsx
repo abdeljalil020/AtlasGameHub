@@ -1,11 +1,11 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { CartItem, Template, Product } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
 interface CartContextType {
-  items: CartItem[];
+  items: (CartItem & { template?: Template; product?: Product })[];
   isLoading: boolean;
   addTemplate: (template: Template) => Promise<void>;
   addProduct: (product: Product) => Promise<void>;
@@ -20,7 +20,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
-  const [enrichedItems, setEnrichedItems] = useState<(CartItem & { template?: Template; product?: Product })[]>([]);
 
   const { data: cartItems = [], isLoading } = useQuery<CartItem[]>({
     queryKey: ["/api/cart"],
@@ -34,26 +33,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     queryKey: ["/api/products"],
   });
 
-  useEffect(() => {
-    if (cartItems && templates && products) {
-      const enriched = cartItems.map((item) => {
-        if (item.templateId) {
-          const template = templates.find((t) => t.id === item.templateId);
-          return { ...item, template };
-        }
-        if (item.productId) {
-          const product = products.find((p) => p.id === item.productId);
-          return { ...item, product };
-        }
-        return item;
-      });
-      setEnrichedItems(enriched);
-    }
-  }, [cartItems?.length, templates?.length, products?.length]);
+  const enrichedItems = useMemo(() => {
+    return cartItems.map((item) => {
+      if (item.templateId) {
+        const template = templates.find((t) => t.id === item.templateId);
+        return { ...item, template };
+      }
+      if (item.productId) {
+        const product = products.find((p) => p.id === item.productId);
+        return { ...item, product };
+      }
+      return item;
+    });
+  }, [cartItems, templates, products]);
 
   const addToCartMutation = useMutation({
     mutationFn: async (data: { templateId?: number; productId?: number; quantity: number }) =>
-      apiRequest("/api/cart", "POST", data),
+      apiRequest("POST", "/api/cart", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
@@ -72,7 +68,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const updateQuantityMutation = useMutation({
     mutationFn: async ({ id, quantity }: { id: number; quantity: number }) =>
-      apiRequest(`/api/cart/${id}`, "PATCH", { quantity }),
+      apiRequest("PATCH", `/api/cart/${id}`, { quantity }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
     },
@@ -86,7 +82,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   });
 
   const removeItemMutation = useMutation({
-    mutationFn: async (id: number) => apiRequest(`/api/cart/${id}`, "DELETE"),
+    mutationFn: async (id: number) => apiRequest("DELETE", `/api/cart/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
@@ -104,7 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   });
 
   const clearCartMutation = useMutation({
-    mutationFn: async () => apiRequest("/api/cart", "DELETE"),
+    mutationFn: async () => apiRequest("DELETE", "/api/cart"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
     },

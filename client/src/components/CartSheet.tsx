@@ -4,9 +4,11 @@ import { Badge } from "@/components/ui/badge";
 import { ShoppingCart, Minus, Plus, Trash2, Package } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { Separator } from "@/components/ui/separator";
+import { useLocation } from "wouter";
 
 export default function CartSheet() {
   const { items: enrichedItems, itemCount, subtotal, updateQuantity, removeItem, isLoading } = useCart();
+  const [, setLocation] = useLocation();
 
   return (
     <Sheet>
@@ -122,7 +124,12 @@ export default function CartSheet() {
                   </span>
                 </div>
                 <Separator />
-                <Button className="w-full font-heading" size="lg" data-testid="button-checkout">
+                <Button 
+                  className="w-full font-heading" 
+                  size="lg" 
+                  data-testid="button-checkout"
+                  onClick={() => setLocation("/checkout")}
+                >
                   Proceed to Checkout
                 </Button>
               </div>
